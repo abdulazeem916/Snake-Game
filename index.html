@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Snake Game</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #333;
+            font-family: Arial, sans-serif;
+        }
+        
+        .game {
+            text-align: center;
+        }
+        
+        h1 {
+            color: white;
+            margin-bottom: 20px;
+        }
+        
+        canvas {
+            border: 2px solid white;
+            background-color: black;
+        }
+        
+        .score {
+            color: white;
+            font-size: 20px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="game">
+        <h1>SNAKE GAME</h1>
+        <div class="score">Score: <span id="score">0</span></div>
+        <canvas id="canvas" width="400" height="400"></canvas>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Game variables
+        let snake = [{x: 200, y: 200}];
+        let food = {x: 100, y: 100};
+        let dx = 0;
+        let dy = 0;
+        let score = 0;
+        
+        // Draw functions
+        function drawSnake() {
+            ctx.fillStyle = 'lime';
+            snake.forEach(part => {
+                ctx.fillRect(part.x, part.y, 20, 20);
+            });
+        }
+        
+        function drawFood() {
+            ctx.fillStyle = 'red';
+            ctx.fillRect(food.x, food.y, 20, 20);
+        }
+        
+        function clearCanvas() {
+            ctx.fillStyle = 'black';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        
+        // Game logic
+        function moveSnake() {
+            const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+            snake.unshift(head);
+            
+            // Check if food eaten
+            if (head.x === food.x && head.y === food.y) {
+                score += 10;
+                document.getElementById('score').textContent = score;
+                generateFood();
+            } else {
+                snake.pop();
+            }
+            
+            // Check collisions
+            if (head.x < 0 || head.x >= 400 || head.y < 0 || head.y >= 400) {
+                resetGame();
+            }
+            
+            for (let i = 1; i < snake.length; i++) {
+                if (head.x === snake[i].x && head.y === snake[i].y) {
+                    resetGame();
+                }
+            }
+        }
+        
+        function generateFood() {
+            food.x = Math.floor(Math.random() * 20) * 20;
+            food.y = Math.floor(Math.random() * 20) * 20;
+        }
+        
+        function resetGame() {
+            snake = [{x: 200, y: 200}];
+            dx = 0;
+            dy = 0;
+            score = 0;
+            document.getElementById('score').textContent = score;
+            generateFood();
+        }
+        
+        // Controls
+        document.addEventListener('keydown', (e) => {
+            switch(e.code) {
+                case 'ArrowUp':
+                case 'KeyW':
+                    if (dy === 0) { dx = 0; dy = -20; }
+                    break;
+                case 'ArrowDown':
+                case 'KeyS':
+                    if (dy === 0) { dx = 0; dy = 20; }
+                    break;
+                case 'ArrowLeft':
+                case 'KeyA':
+                    if (dx === 0) { dx = -20; dy = 0; }
+                    break;
+                case 'ArrowRight':
+                case 'KeyD':
+                    if (dx === 0) { dx = 20; dy = 0; }
+                    break;
+            }
+        });
+        
+        // Game loop
+        function gameLoop() {
+            clearCanvas();
+            moveSnake();
+            drawFood();
+            drawSnake();
+        }
+        
+        // Start game
+        generateFood();
+        setInterval(gameLoop, 200);
+    </script>
+</body>
+</html>
